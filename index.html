@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portafolio Académico</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Quicksand:wght@600;700&display=swap">
+<style>
+/* Layout: one centered column over a fixed sky-and-hill scene. Glass header, four glossy filter bubbles, a collapsible glass form, then a list of glass entry cards. Single light look by design (Frutiger Aero). */
+:root {
+  --sky-1: #3db3ee;
+  --sky-2: #8bd8f6;
+  --sky-3: #daf4fd;
+  --grass-1: #a4ea6a;
+  --grass-2: #2c8f27;
+  --ink: #0a3556;
+  --ink-2: #24597d;
+  --glass: rgba(255, 255, 255, 0.66);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --edge: rgba(255, 255, 255, 0.92);
+  --blue: #1783c9;
+  --blue-d: #0b5f9c;
+  --green: #37a21f;
+  --green-d: #1f6e10;
+  --sun: #f0a020;
+  --sun-d: #8a5200;
+  --teal: #0f9aa0;
+  --teal-d: #07666a;
+  --tint-blue: #d6efff;
+  --tint-green: #dcf6cf;
+  --tint-sun: #ffeccb;
+  --tint-teal: #d3f5f3;
+  --violet: #7a54d6;
+  --violet-d: #4a2ea0;
+  --tint-violet: #e6defa;
+  --danger: #a8231b;
+  --font-display: 'Quicksand', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--sky-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+[data-cat="todo"] { --c: var(--teal); --cd: var(--teal-d); --tint: var(--tint-teal); }
+[data-cat="parcial"] { --c: var(--blue); --cd: var(--blue-d); --tint: var(--tint-blue); }
+[data-cat="laboratorio"] { --c: var(--green); --cd: var(--green-d); --tint: var(--tint-green); }
+[data-cat="proyecto"] { --c: var(--sun); --cd: var(--sun-d); --tint: var(--tint-sun); }
+[data-cat="semestral"] { --c: var(--violet); --cd: var(--violet-d); --tint: var(--tint-violet); }
+
+/* Scene */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 40%, var(--sky-3) 75%, #eafbe3 100%);
+}
+.cloud { position: absolute; width: 360px; height: 90px; background: #fff; border-radius: 999px; filter: blur(20px); opacity: 0.7; }
+.cloud.c1 { left: -60px; top: 14%; }
+.cloud.c2 { right: -80px; top: 34%; width: 440px; }
+.bubble {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.95) 0 6%, rgba(255,255,255,0.35) 14%, rgba(255,255,255,0.07) 55%, rgba(170,240,255,0.35) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 0 18px rgba(255,255,255,0.6), 0 0 24px rgba(255,255,255,0.35);
+  animation: float var(--d) ease-in-out infinite alternate;
+}
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+.hill { position: absolute; border-radius: 50%; }
+.hill.h1 { left: -20%; width: 140%; bottom: -34vh; height: 52vh; background: radial-gradient(ellipse at 50% 0%, var(--grass-1) 0, #5cc13a 45%, var(--grass-2) 100%); }
+.hill.h2 { left: -50%; width: 110%; bottom: -30vh; height: 50vh; background: linear-gradient(180deg, #6ed04a, #2c8f27); opacity: 0.9; }
+
+/* Page */
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 940px;
+  margin: 0 auto;
+  padding-block: 24px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.glass {
+  background-color: var(--glass);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 42%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  box-shadow: 0 10px 30px rgba(8, 80, 140, 0.22), inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(255,255,255,0.4);
+}
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 18px; padding: 20px 22px; }
+.orb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  border: 2px solid rgba(255,255,255,0.85);
+  background:
+    radial-gradient(circle at 32% 24%, #fff 0, rgba(255,255,255,0) 30%),
+    radial-gradient(circle at 50% 88%, #7ef0ff, rgba(126,240,255,0) 62%),
+    linear-gradient(160deg, #38b6f2, #0a68b2);
+  box-shadow: inset 0 -6px 12px rgba(0,60,120,0.35), 0 8px 18px rgba(10,90,160,0.35);
+}
+.orb .ico svg { width: 30px; height: 30px; }
+.title { flex: 1 1 260px; min-width: 0; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+h1 { margin: 2px 0 2px; font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 5vw, 36px); line-height: 1.1; text-wrap: balance; }
+.sub { margin: 0; color: var(--ink-2); max-width: 60ch; }
+.ico { display: inline-flex; }
+.ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Buttons */
+.btn {
+  font: 700 15px/1 var(--font-display);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.75);
+  border-radius: 999px;
+  padding: 13px 22px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #3eb0ef 0%, #127cc4 48%, #0a5c99 52%, #1272b8 100%);
+  box-shadow: 0 6px 14px rgba(8,90,160,0.35), inset 0 1px 0 rgba(255,255,255,0.8);
+  text-shadow: 0 1px 1px rgba(0,50,100,0.5);
+}
+.btn.go { background: linear-gradient(180deg, #4fb62c 0%, #2a8a15 48%, #1c6c0d 52%, #2f8f19 100%); box-shadow: 0 6px 14px rgba(20,110,10,0.35), inset 0 1px 0 rgba(255,255,255,0.8); text-shadow: 0 1px 1px rgba(10,60,0,0.5); }
+.btn.ghost { color: var(--ink); background: linear-gradient(180deg, #fff, #dff2fc); text-shadow: none; box-shadow: 0 4px 10px rgba(8,80,140,0.18), inset 0 1px 0 #fff; }
+.btn.danger { background: linear-gradient(180deg, #e2574d 0%, #b8281f 48%, #961c14 52%, #b2281f 100%); box-shadow: 0 6px 14px rgba(150,30,20,0.3), inset 0 1px 0 rgba(255,255,255,0.7); }
+.btn.sm { padding: 9px 16px; font-size: 14px; }
+.secbtn { align-self: flex-start; }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+.btn:focus-visible, .filter:focus-visible, .file:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Filters */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
+.filter {
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  cursor: pointer;
+  border-radius: 26px;
+  border: 1px solid var(--edge);
+  background-color: var(--glass);
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 45%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(8,80,140,0.2), inset 0 1px 0 #fff;
+}
+.filter.on { background-color: var(--glass-strong); box-shadow: 0 0 0 3px var(--c), 0 10px 26px rgba(8,80,140,0.28), inset 0 1px 0 #fff; }
+.dot {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.8);
+  background: radial-gradient(circle at 35% 25%, rgba(255,255,255,0.85), rgba(255,255,255,0) 45%), linear-gradient(160deg, var(--c), var(--cd));
+  box-shadow: inset 0 -4px 8px rgba(0,40,80,0.25), 0 4px 10px rgba(0,60,110,0.25);
+}
+.ft { display: flex; flex-direction: column; min-width: 0; }
+.num { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.lbl { font-size: 14px; font-weight: 700; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* Form */
+.panel { padding: 22px; }
+.panel h2 { margin: 0 0 14px; font-family: var(--font-display); font-size: 22px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field.span { grid-column: 1 / -1; }
+label, .lab { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  font: 400 15px/1.4 var(--font-body);
+  color: var(--ink);
+  background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(10,85,140,0.3);
+  border-radius: 14px;
+  padding: 11px 14px;
+  box-shadow: inset 0 2px 4px rgba(8,80,140,0.12);
+}
+textarea { resize: vertical; min-height: 84px; }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(30,150,220,0.35); }
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 18px;
+  border: 2px dashed rgba(23,131,201,0.6);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.55);
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.drop.over { background: rgba(255,255,255,0.92); border-color: var(--blue); }
+.drop.off { cursor: not-allowed; opacity: 0.65; }
+.drop:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.drop .hint { font-weight: 400; font-size: 13px; color: var(--ink-2); max-width: 56ch; overflow-wrap: anywhere; }
+.drop-row { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.formmsg { margin: 12px 0 0; font-weight: 700; color: var(--danger); }
+.formmsg:empty { display: none; }
+
+/* List */
+.entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.entry { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.e-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cd);
+  background: var(--tint);
+  border: 1px solid rgba(255,255,255,0.9);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(8,80,140,0.14);
+}
+.chip .ico svg { width: 16px; height: 16px; }
+.e-date { font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.e-title { margin: 0; font-family: var(--font-display); font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+.e-course { margin: 0; font-weight: 700; color: var(--ink-2); }
+.e-note { margin: 0; max-width: 65ch; overflow-wrap: anywhere; white-space: pre-wrap; }
+.grade { align-self: flex-start; font-size: 14px; font-weight: 700; color: var(--green-d); background: var(--tint-green); border-radius: 999px; padding: 3px 12px; }
+.files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  background: linear-gradient(180deg, #fff, #e3f4fd);
+  border: 1px solid rgba(10,85,140,0.25);
+  box-shadow: 0 3px 8px rgba(8,80,140,0.16), inset 0 1px 0 #fff;
+}
+.file .fname { min-width: 0; overflow-wrap: anywhere; }
+.file .fsize { font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+.file .ico { color: var(--blue-d); flex: none; }
+.eact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+.eact .ask { font-weight: 700; }
+.sechead { list-style: none; margin-top: 8px; }
+.sechead h2 { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 18px 6px 8px; border-radius: 999px; font-family: var(--font-display); font-size: 20px; }
+.sechead .dot { width: 36px; height: 36px; }
+.sechead .dot .ico svg { width: 18px; height: 18px; }
+.sechead .cnt { font-family: var(--font-body); font-size: 14px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.notice { padding: 26px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.notice h3 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+.notice p { margin: 0; max-width: 52ch; color: var(--ink-2); }
+.notice .dot { width: 56px; height: 56px; }
+.notice .dot .ico svg { width: 26px; height: 26px; }
+.toast {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--glass-strong);
+  border: 1px solid var(--edge);
+  box-shadow: 0 10px 30px rgba(8,80,140,0.3);
+}
+
+@media (max-width: 720px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .top .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble { animation: none; }
+}
+</style>
+</head><body>
+<div class="scene" aria-hidden="true">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <span class="bubble" style="--s:130px;--x:6%;--y:20%;--d:11s"></span>
+  <span class="bubble" style="--s:70px;--x:84%;--y:12%;--d:8s"></span>
+  <span class="bubble" style="--s:96px;--x:90%;--y:52%;--d:12s"></span>
+  <span class="bubble" style="--s:48px;--x:14%;--y:62%;--d:9s"></span>
+  <span class="bubble" style="--s:160px;--x:72%;--y:70%;--d:14s"></span>
+  <div class="hill h2"></div>
+  <div class="hill h1"></div>
+</div>
+
+<div class="wrap">
+  <header class="glass top">
+    <div class="orb"><span class="ico" id="orb-ico"></span></div>
+    <div class="title">
+      <p class="eyebrow">José Barría y Jair Suárez · Universidad Tecnológica de Panamá</p>
+      <h1>Nuestro portafolio académico</h1>
+      <p class="sub">Parciales, laboratorios, proyectos y semestrales con nuestros archivos, en un solo lugar.</p>
+    </div>
+  </header>
+
+  <nav class="filters" id="filters" aria-label="Filtrar por tipo"></nav>
+
+  <ul class="entries" id="list"></ul>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SVG = {
+    todo: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    parcial: '<path d="M9 3h6a2 2 0 0 1 2 2h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2a2 2 0 0 1 2-2Z"/><path d="m8.5 13 2.5 2.5L16 10"/>',
+    lab: '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/><path d="M7.5 15h9"/>',
+    semestral: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    proyecto: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    cap: '<path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.2 2.7 3 6 3s6-1.8 6-3v-4.5"/><path d="M22 9v6"/>'
+  };
+  var CATS = {
+    todo: { label: 'Todo', ico: 'todo' },
+    parcial: { label: 'Parciales', one: 'Parcial', ico: 'parcial' },
+    laboratorio: { label: 'Laboratorios', one: 'Laboratorio', ico: 'lab' },
+    proyecto: { label: 'Proyectos', one: 'Proyecto', ico: 'proyecto' },
+    semestral: { label: 'Semestrales', one: 'Semestral', ico: 'semestral' }
+  };
+  var REAL = ['parcial', 'laboratorio', 'proyecto', 'semestral'];
+  var MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm', csv: 'text/csv', md: 'text/markdown', json: 'application/json' };
+  var TEXT = ['txt','c','h','cpp','hpp','cc','cs','java','py','js','ts','html','css','sql','sh','asm','log','xml','yml','yaml','ini','bat','php','go','rs','kt','r','m','tex','v','sv','vhd','vhdl'];
+
+  /* AGREGAR ENTREGAS: copia un bloque, cambia los datos y guarda. cat = parcial | laboratorio | proyecto | semestral.
+     file = nombre exacto del archivo dentro de la carpeta "archivos". link = enlace https opcional (Drive, GitHub). */
+  var ENTREGAS = [
+    {"cat": "parcial", "title": "Parcial 1 José Barria", "date": "2026-12-07", "note": "", "file": "PARCIAL 1.pdf", "link": ""},
+    {"cat": "laboratorio", "title": "LABORATORIO 3", "date": "2026-12-07", "note": "", "file": "Switch_Interconexion_Redes_v2-1.pdf", "link": ""},
+    {"cat": "proyecto", "title": "PROYECTO 1", "date": "2026-12-07", "note": "", "file": "Informe_Proyecto11111_Seguridad_Banca_en_Linea.pdf", "link": ""},
+    {"cat": "parcial", "title": "PARCIAL 2 JOSÉ BARRIA", "date": "2026-12-07", "note": "", "file": "PARCIAL 2.pdf", "link": ""},
+    {"cat": "laboratorio", "title": "LABORATORIO 5", "date": "2026-12-07", "note": "", "file": "nac caso real.pdf", "link": ""},
+    {"cat": "laboratorio", "title": "LABORATORIO 6 PRESENTACIÓN", "date": "2026-12-07", "note": "", "file": "Cisco ISE - Identity Services Engine (1).pdf", "link": ""},
+    {"cat": "laboratorio", "title": "LABORATORIO 6 DOCUMENTACIÓN", "date": "2026-12-07", "note": "", "file": "Cisco demo.pdf", "link": ""},
+    {"cat": "semestral", "title": "PRESENTACIÓN DE SEMESTRAL", "date": "2026-12-07", "note": "", "file": "pPortal cautivo (1).pdf", "link": ""},
+    {"cat": "semestral", "title": "DOCUMENTACIÓN DE SEMESTRAL", "date": "2026-12-07", "note": "", "file": "", "link": "https://utpac-my.sharepoint.com/:b:/g/personal/jose_barria14_utp_ac_pa/IQCNpfWMshH1To6JOdc7WAbrAdhDDqdzJGn_fHyvy8ob2KQ?e=c5oMUL"}
+  ];
+
+  var $ = function (s) { return document.querySelector(s); };
+  var canWrite = false;
+  var items = [], ready = false, slow = false, failed = null;
+  var filter = 'todo', confirmId = null, busy = false, autoOpened = false, toastTimer = null, slowTimer = null, focusSel = null;
+
+  function h(tag, props) {
+    var el = document.createElement(tag);
+    var p = props || {};
+    Object.keys(p).forEach(function (k) {
+      var v = p[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k.indexOf('on') === 0) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = Array.isArray(arguments[i]) ? arguments[i] : [arguments[i]];
+      kids.forEach(function (c) {
+        if (c === null || c === undefined || c === false) return;
+        el.append(c.nodeType ? c : document.createTextNode(String(c)));
+      });
+    }
+    return el;
+  }
+  function icon(name) {
+    var s = document.createElement('span');
+    s.className = 'ico';
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || '') + '</svg>';
+    return s;
+  }
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function todayIso() { var t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+  function fmtDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return '';
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('es-PA', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function fmtSize(b) {
+    b = Number(b) || 0;
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+    if (b >= 1024) return Math.round(b / 1024) + ' KB';
+    return b + ' B';
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3800);
+  }
+  function mimeFor(file) {
+    var parts = file.name.split('.');
+    var ext = parts.length > 1 ? parts.pop().toLowerCase() : '';
+    if (MIME[ext]) return MIME[ext];
+    if (TEXT.indexOf(ext) !== -1) return 'text/plain';
+    return null;
+  }
+  function errMsg(code) {
+    var m = {
+      too_large: 'El archivo es demasiado grande. El límite es 20 MB (2 MB para SVG).',
+      unsupported_type: 'Ese tipo de archivo no se puede guardar. Expórtalo a PDF o pega un enlace.',
+      invalid_request: 'No se pudo leer el archivo. Si es de texto, guárdalo con codificación UTF-8 o súbelo como PDF.',
+      quota_or_state: 'Se llenó el espacio de almacenamiento de esta página. Elimina entregas antiguas o usa un enlace.',
+      rate_limited: 'Demasiados intentos seguidos. Espera un momento y vuelve a probar.',
+      quota_exceeded: 'Se alcanzó el límite de entregas guardadas.',
+      store_unavailable: 'El almacenamiento no responde ahora. Inténtalo otra vez en unos segundos.',
+      not_granted: 'Esta vista no tiene permiso para subir archivos.',
+      invalid_argument: 'No tienes permiso para guardar entregas en esta página.'
+    };
+    return m[code] || 'No se pudo guardar. Inténtalo otra vez.';
+  }
+  function safeHttps(u) {
+    try { var x = new URL(String(u)); return x.protocol === 'https:' ? x : null; } catch (e) { return null; }
+  }
+
+  /* ---------- render ---------- */
+  function renderFilters() {
+    var nav = $('#filters');
+    nav.replaceChildren.apply(nav, Object.keys(CATS).map(function (k) {
+      var n = k === 'todo' ? items.length : items.filter(function (i) { return i.cat === k; }).length;
+      return h('button', {
+        type: 'button', 'class': 'filter' + (filter === k ? ' on' : ''), 'data-cat': k,
+        'aria-pressed': String(filter === k),
+        onclick: function () { filter = k; render(); }
+      },
+      h('span', { 'class': 'dot' }, icon(CATS[k].ico)),
+      h('span', { 'class': 'ft' }, h('span', { 'class': 'num' }, ready ? String(n) : '–'), h('span', { 'class': 'lbl' }, CATS[k].label)));
+    }));
+  }
+
+  function notice(ico, title, text) {
+    return h('li', { 'class': 'glass notice', 'data-cat': 'todo' },
+      h('span', { 'class': 'dot' }, icon(ico)),
+      h('h3', {}, title),
+      text ? h('p', {}, text) : null);
+  }
+
+  function entryEl(it) {
+    var cat = REAL.indexOf(it.cat) !== -1 ? it.cat : 'parcial';
+    var meta = CATS[cat];
+    var id = String(it.id);
+    var parts = [];
+    if (it.file) {
+      parts.push(h('a', { 'class': 'file', href: 'archivos/' + encodeURIComponent(it.file), target: '_blank', rel: 'noopener' },
+        icon('file'),
+        h('span', { 'class': 'fname' }, String(it.file))));
+    }
+    var lk = it.link ? safeHttps(it.link) : null;
+    if (lk) {
+      parts.push(h('a', { 'class': 'file', href: lk.href, target: '_blank', rel: 'noopener noreferrer' },
+        icon('link'), h('span', { 'class': 'fname' }, lk.hostname)));
+    }
+    var acts = null;
+    if (canWrite) {
+      acts = confirmId === id
+        ? h('div', { 'class': 'eact' },
+            h('span', { 'class': 'ask' }, '¿Eliminar esta entrega?'),
+            h('button', { type: 'button', 'class': 'btn danger sm', id: 'confirm-del', onclick: function () { removeEntry(it); } }, 'Sí, eliminar'),
+            h('button', { type: 'button', 'class': 'btn ghost sm', onclick: function () { confirmId = null; focusSel = '[data-del="' + id + '"]'; render(); } }, 'Cancelar'))
+        : h('div', { 'class': 'eact' },
+            h('button', { type: 'button', 'class': 'btn ghost sm', 'data-del': id, onclick: function () { confirmId = id; focusSel = '#confirm-del'; render(); } }, 'Eliminar'));
+    }
+    return h('li', { 'class': 'glass entry', 'data-cat': cat },
+      h('div', { 'class': 'e-head' },
+        h('span', { 'class': 'chip' }, icon(meta.ico), meta.one),
+        it.date ? h('time', { 'class': 'e-date', datetime: String(it.date) }, fmtDate(it.date)) : null),
+      h('h3', { 'class': 'e-title' }, String(it.title || 'Sin título')),
+      it.note ? h('p', { 'class': 'e-note' }, String(it.note)) : null,
+      parts.length ? h('div', { 'class': 'files' }, parts) : null,
+      acts);
+  }
+
+  function renderList() {
+    var ul = $('#list');
+    var kids = [];
+    if (failed) {
+      kids.push(notice('cap', failed === 'nodb' ? 'El almacenamiento no está disponible en esta vista' : 'No se pudieron cargar las entregas',
+        failed === 'nodb' ? 'Abre esta página desde tu cuenta de Claude para ver y guardar entregas.' : 'Recarga la página para intentarlo de nuevo.'));
+    } else if (!ready) {
+      kids.push(notice('cap', 'Cargando entregas…', slow ? 'Está tardando más de lo normal. Puede que lo que ves no esté al día.' : null));
+    } else {
+      var list = items.filter(function (i) { return filter === 'todo' || i.cat === filter; });
+      list.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (b.createdAt || 0) - (a.createdAt || 0); });
+      if (!list.length) {
+        var what = filter === 'todo' ? 'entregas' : CATS[filter].label.toLowerCase();
+        kids.push(notice(CATS[filter].ico, 'Aún no hay ' + what + ' aquí',
+          !canWrite ? 'Todavía no se ha publicado nada aquí.' : filter === 'todo' ? 'Entra a Parciales, Laboratorios o Proyectos para subir el primer archivo.' : 'Pulsa «Subir a ' + CATS[filter].label + '» para agregar el primero.'));
+      } else {
+        if (filter === 'todo') {
+          REAL.forEach(function (k) {
+            var group = list.filter(function (i) { return i.cat === k; });
+            if (!group.length) return;
+            kids.push(h('li', { 'class': 'sechead', 'data-cat': k },
+              h('h2', { 'class': 'glass' },
+                h('span', { 'class': 'dot' }, icon(CATS[k].ico)),
+                CATS[k].label,
+                h('span', { 'class': 'cnt' }, String(group.length)))));
+            group.forEach(function (it) { kids.push(entryEl(it)); });
+          });
+        } else {
+          list.forEach(function (it) { kids.push(entryEl(it)); });
+        }
+      }
+    }
+    ul.replaceChildren.apply(ul, kids);
+  }
+
+  function render() {
+    renderFilters();
+    renderList();
+        if (focusSel) { var f = document.querySelector(focusSel); if (f) f.focus(); focusSel = null; }
+  }
+
+  /* ---------- boot ---------- */
+  ready = true;
+  items = ENTREGAS.map(function (e, i) {
+    var o = Object.assign({}, e);
+    o.id = String(i);
+    return o;
+  });
+  render();
+})();
+</script>
+</body></html>
