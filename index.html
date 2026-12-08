@@ -36,6 +36,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--sky-2);
@@ -157,9 +158,9 @@ h1 { margin: 2px 0 2px; font-family: var(--font-display); font-weight: 700; font
   text-align: left;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 12px 12px;
   cursor: pointer;
   border-radius: 26px;
   border: 1px solid var(--edge);
@@ -172,8 +173,8 @@ h1 { margin: 2px 0 2px; font-family: var(--font-display); font-weight: 700; font
 .filter.on { background-color: var(--glass-strong); box-shadow: 0 0 0 3px var(--c), 0 10px 26px rgba(8,80,140,0.28), inset 0 1px 0 #fff; }
 .dot {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -184,7 +185,7 @@ h1 { margin: 2px 0 2px; font-family: var(--font-display); font-weight: 700; font
 }
 .ft { display: flex; flex-direction: column; min-width: 0; }
 .num { font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
-.lbl { font-size: 14px; font-weight: 700; color: var(--ink-2); overflow-wrap: anywhere; }
+.lbl { font-size: 14px; font-weight: 700; color: var(--ink-2); overflow-wrap: normal; }
 
 /* Form */
 .panel { padding: 22px; }
@@ -336,6 +337,38 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
 
   <nav class="filters" id="filters" aria-label="Filtrar por tipo"></nav>
 
+  <button id="btn-new" class="btn secbtn" type="button" aria-expanded="false" aria-controls="panel" hidden>+ Subir</button>
+
+  <section id="panel" class="glass panel" hidden>
+    <form id="form" novalidate>
+      <h2 id="form-title">Subir</h2>
+      <div class="grid">
+        <div class="field span">
+          <span class="lab">Archivo</span>
+          <label class="drop" id="drop" for="f-file">
+            <input id="f-file" type="file">
+            <span id="drop-name">Arrastra un archivo aquí o pulsa para elegirlo</span>
+            <span class="hint">PDF, Word, Excel, imágenes y más, hasta 20 MB.</span>
+          </label>
+        </div>
+        <div class="field span">
+          <label for="f-title">Título (opcional)</label>
+          <input id="f-title" type="text" maxlength="100" placeholder="Si lo dejas vacío se usa el nombre del archivo" autocomplete="off">
+        </div>
+        <div class="field span" id="key-row">
+          <label for="f-key">Clave de subida</label>
+          <input id="f-key" type="password" autocomplete="off" placeholder="Pega aquí la clave que te dio José">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-submit" class="btn go" type="submit">Subir</button>
+        <button id="btn-cancel" class="btn ghost" type="button">Cancelar</button>
+        <button id="btn-forget" class="btn ghost" type="button" hidden>Quitar clave de este navegador</button>
+      </div>
+      <p id="form-msg" class="formmsg" role="alert"></p>
+    </form>
+  </section>
+
   <ul class="entries" id="list"></ul>
 </div>
 
@@ -366,19 +399,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
   var MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm', csv: 'text/csv', md: 'text/markdown', json: 'application/json' };
   var TEXT = ['txt','c','h','cpp','hpp','cc','cs','java','py','js','ts','html','css','sql','sh','asm','log','xml','yml','yaml','ini','bat','php','go','rs','kt','r','m','tex','v','sv','vhd','vhdl'];
 
-  /* AGREGAR ENTREGAS: copia un bloque, cambia los datos y guarda. cat = parcial | laboratorio | proyecto | semestral.
-     file = nombre exacto del archivo dentro de la carpeta "archivos". link = enlace https opcional (Drive, GitHub). */
-  var ENTREGAS = [
-    {"cat": "parcial", "title": "Parcial 1 José Barria", "date": "2026-12-07", "note": "", "file": "PARCIAL 1.pdf", "link": ""},
-    {"cat": "laboratorio", "title": "LABORATORIO 3", "date": "2026-12-07", "note": "", "file": "Switch_Interconexion_Redes_v2-1.pdf", "link": ""},
-    {"cat": "proyecto", "title": "PROYECTO 1", "date": "2026-12-07", "note": "", "file": "Informe_Proyecto11111_Seguridad_Banca_en_Linea.pdf", "link": ""},
-    {"cat": "parcial", "title": "PARCIAL 2 JOSÉ BARRIA", "date": "2026-12-07", "note": "", "file": "PARCIAL 2.pdf", "link": ""},
-    {"cat": "laboratorio", "title": "LABORATORIO 5", "date": "2026-12-07", "note": "", "file": "nac caso real.pdf", "link": ""},
-    {"cat": "laboratorio", "title": "LABORATORIO 6 PRESENTACIÓN", "date": "2026-12-07", "note": "", "file": "Cisco ISE - Identity Services Engine (1).pdf", "link": ""},
-    {"cat": "laboratorio", "title": "LABORATORIO 6 DOCUMENTACIÓN", "date": "2026-12-07", "note": "", "file": "Cisco demo.pdf", "link": ""},
-    {"cat": "semestral", "title": "PRESENTACIÓN DE SEMESTRAL", "date": "2026-12-07", "note": "", "file": "pPortal cautivo (1).pdf", "link": ""},
-    {"cat": "semestral", "title": "DOCUMENTACIÓN DE SEMESTRAL", "date": "2026-12-07", "note": "", "file": "", "link": "https://utpac-my.sharepoint.com/:b:/g/personal/jose_barria14_utp_ac_pa/IQCNpfWMshH1To6JOdc7WAbrAdhDDqdzJGn_fHyvy8ob2KQ?e=c5oMUL"}
-  ];
+  var REPO = 'SaGicyber/PORTAFOLIO', BRANCH = 'main';
+  var FOLDERS = { parciales: 'parcial', laboratorios: 'laboratorio', proyectos: 'proyecto', semestrales: 'semestral' };
+
+  function numKey(t) { var m = /\d+/.exec(String(t || '')); return m ? parseInt(m[0], 10) : Infinity; }
+  function byNumber(a, b) {
+    var na = numKey(a.title), nb = numKey(b.title);
+    if (na !== nb) return na < nb ? -1 : 1;
+    return String(a.title || '').localeCompare(String(b.title || ''), 'es', { numeric: true, sensitivity: 'base' });
+  }
 
   var $ = function (s) { return document.querySelector(s); };
   var canWrite = false;
@@ -463,7 +492,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
       return h('button', {
         type: 'button', 'class': 'filter' + (filter === k ? ' on' : ''), 'data-cat': k,
         'aria-pressed': String(filter === k),
-        onclick: function () { filter = k; render(); }
+        onclick: function () { filter = k; resetForm(); openPanel(false); render(); }
       },
       h('span', { 'class': 'dot' }, icon(CATS[k].ico)),
       h('span', { 'class': 'ft' }, h('span', { 'class': 'num' }, ready ? String(n) : '–'), h('span', { 'class': 'lbl' }, CATS[k].label)));
@@ -483,9 +512,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
     var id = String(it.id);
     var parts = [];
     if (it.file) {
-      parts.push(h('a', { 'class': 'file', href: 'archivos/' + encodeURIComponent(it.file), target: '_blank', rel: 'noopener' },
+      parts.push(h('a', { 'class': 'file', href: it.file.split('/').map(encodeURIComponent).join('/'), target: '_blank', rel: 'noopener' },
         icon('file'),
-        h('span', { 'class': 'fname' }, String(it.file))));
+        h('span', { 'class': 'fname' }, String(it.file.split('/').pop()))));
     }
     var lk = it.link ? safeHttps(it.link) : null;
     if (lk) {
@@ -522,7 +551,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
       kids.push(notice('cap', 'Cargando entregas…', slow ? 'Está tardando más de lo normal. Puede que lo que ves no esté al día.' : null));
     } else {
       var list = items.filter(function (i) { return filter === 'todo' || i.cat === filter; });
-      list.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (b.createdAt || 0) - (a.createdAt || 0); });
+      list.sort(byNumber);
       if (!list.length) {
         var what = filter === 'todo' ? 'entregas' : CATS[filter].label.toLowerCase();
         kids.push(notice(CATS[filter].ico, 'Aún no hay ' + what + ' aquí',
@@ -550,17 +579,180 @@ input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shado
   function render() {
     renderFilters();
     renderList();
-        if (focusSel) { var f = document.querySelector(focusSel); if (f) f.focus(); focusSel = null; }
+    var nb = $('#btn-new');
+    nb.hidden = REAL.indexOf(filter) === -1;
+    if ($('#panel').hidden) nb.textContent = '+ Subir a ' + CATS[filter].label;
+    if (focusSel) { var f = document.querySelector(focusSel); if (f) f.focus(); focusSel = null; }
   }
 
   /* ---------- boot ---------- */
-  ready = true;
-  items = ENTREGAS.map(function (e, i) {
-    var o = Object.assign({}, e);
-    o.id = String(i);
-    return o;
-  });
+  function titleOf(name) { return name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim(); }
+  function cached() {
+    try {
+      var c = JSON.parse(sessionStorage.getItem('portafolio-tree') || 'null');
+      if (c && Date.now() - c.t < 300000) return c.tree;
+    } catch (e) { /* no cache */ }
+    return null;
+  }
+  async function loadTree() {
+    var c = cached();
+    if (c) return c;
+    var r = await fetch('https://api.github.com/repos/' + REPO + '/git/trees/' + BRANCH + '?recursive=1');
+    if (!r.ok) throw new Error('api ' + r.status);
+    var j = await r.json();
+    var tree = (j.tree || []).filter(function (n) { return n.type === 'blob'; }).map(function (n) { return n.path; });
+    try { sessionStorage.setItem('portafolio-tree', JSON.stringify({ t: Date.now(), tree: tree })); } catch (e) { /* no cache */ }
+    return tree;
+  }
+  async function loadLinks() {
+    try {
+      var r = await fetch('enlaces.json', { cache: 'no-cache' });
+      if (!r.ok) return [];
+      var j = await r.json();
+      return Array.isArray(j) ? j : [];
+    } catch (e) { return []; }
+  }
+  async function load() {
+    try {
+      var res = await Promise.all([loadTree(), loadLinks()]);
+      var out = [];
+      res[0].forEach(function (path) {
+        var parts = path.split('/');
+        if (parts.length !== 2 || !FOLDERS[parts[0]] || parts[1].charAt(0) === '.') return;
+        out.push({ cat: FOLDERS[parts[0]], title: titleOf(parts[1]), file: path });
+      });
+      res[1].forEach(function (l) {
+        if (l && REAL.indexOf(l.cat) !== -1 && l.title && l.link) out.push({ cat: l.cat, title: String(l.title), link: String(l.link) });
+      });
+      out.sort(byNumber);
+      items = out.map(function (e, i) { e.id = String(i); return e; });
+      ready = true;
+    } catch (e) {
+      failed = 'error';
+    }
+    render();
+  }
+  /* ---------- subir ---------- */
+  var TOKEN_KEY = 'portafolio-clave';
+  var FOLDER_OF = { parcial: 'parciales', laboratorio: 'laboratorios', proyecto: 'proyectos', semestral: 'semestrales' };
+  var busy = false, toastTimer = null;
+  function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* no storage */ } }
+  function fmtSize(b) {
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + ' MB';
+    if (b >= 1024) return Math.round(b / 1024) + ' KB';
+    return b + ' B';
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 6000);
+  }
+  function updateDrop() {
+    var file = $('#f-file').files[0];
+    $('#drop-name').textContent = file ? file.name + ' · ' + fmtSize(file.size) : 'Arrastra un archivo aquí o pulsa para elegirlo';
+  }
+  function resetForm() {
+    $('#form').reset();
+    $('#form-msg').textContent = '';
+    updateDrop();
+  }
+  function openPanel(open) {
+    $('#panel').hidden = !open;
+    var b = $('#btn-new');
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? 'Cerrar formulario' : '+ Subir a ' + CATS[filter].label;
+    if (open) {
+      var has = !!getToken();
+      $('#key-row').hidden = has;
+      $('#btn-forget').hidden = !has;
+      $('#form-title').textContent = 'Subir a ' + CATS[filter].label;
+      $('#panel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  function toBase64(file) {
+    return new Promise(function (ok, fail) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { fail(new Error('read')); };
+      r.readAsDataURL(file);
+    });
+  }
+  function cleanName(s) { return s.replace(/[\\\/\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').replace(/^\.+/, '').trim(); }
+  async function submitForm(e) {
+    e.preventDefault();
+    if (busy || !FOLDER_OF[filter]) return;
+    var msg = $('#form-msg');
+    msg.textContent = '';
+    var file = $('#f-file').files[0];
+    if (!file) { msg.textContent = 'Elige un archivo para subir.'; return; }
+    if (file.size === 0) { msg.textContent = 'El archivo está vacío.'; return; }
+    if (file.size > 20971520) { msg.textContent = 'El archivo pesa más de 20 MB.'; return; }
+    var token = getToken() || $('#f-key').value.trim();
+    if (!token) { msg.textContent = 'Pega la clave de subida que te dio José.'; $('#f-key').focus(); return; }
+    var dot = file.name.lastIndexOf('.');
+    var ext = dot > 0 ? file.name.slice(dot) : '';
+    var base = cleanName($('#f-title').value) || cleanName(dot > 0 ? file.name.slice(0, dot) : file.name);
+    if (!base) { msg.textContent = 'Escribe un título para el archivo.'; return; }
+    var path = FOLDER_OF[filter] + '/' + base + ext;
+    busy = true;
+    var btn = $('#btn-submit');
+    btn.disabled = true;
+    btn.textContent = 'Subiendo…';
+    try {
+      var content = await toBase64(file);
+      var r = await fetch('https://api.github.com/repos/' + REPO + '/contents/' + path.split('/').map(encodeURIComponent).join('/'), {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Subir ' + base + ext, content: content, branch: BRANCH })
+      });
+      if (r.status === 200 || r.status === 201) {
+        setToken(token);
+        try { sessionStorage.removeItem('portafolio-tree'); } catch (x) { /* no cache */ }
+        resetForm();
+        openPanel(false);
+        toast('Subido a ' + CATS[filter].label + '. El archivo abre en 1 o 2 minutos.');
+        await load();
+      } else if (r.status === 401 || r.status === 403 || r.status === 404) {
+        setToken('');
+        msg.textContent = 'La clave no es válida, venció o no tiene permiso. Pide una nueva a José.';
+        $('#key-row').hidden = false;
+        $('#btn-forget').hidden = true;
+      } else if (r.status === 422) {
+        msg.textContent = 'Ya existe un archivo con ese nombre en esta sección. Cámbiale el título.';
+      } else {
+        msg.textContent = 'No se pudo subir (error ' + r.status + '). Inténtalo otra vez.';
+      }
+    } catch (err) {
+      msg.textContent = 'No se pudo conectar. Revisa tu internet e inténtalo otra vez.';
+    } finally {
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = 'Subir';
+    }
+  }
+  function wire() {
+    $('#orb-ico').append(icon('cap'));
+    $('#btn-new').addEventListener('click', function () { openPanel($('#panel').hidden); });
+    $('#btn-cancel').addEventListener('click', function () { resetForm(); openPanel(false); });
+    $('#btn-forget').addEventListener('click', function () { setToken(''); toast('Clave quitada de este navegador.'); openPanel(true); });
+    $('#form').addEventListener('submit', submitForm);
+    var drop = $('#drop'), fin = $('#f-file');
+    fin.addEventListener('change', updateDrop);
+    ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+    drop.addEventListener('drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        try { fin.files = e.dataTransfer.files; } catch (x) { /* the picker still works */ }
+        updateDrop();
+      }
+    });
+  }
+  wire();
   render();
+  load();
 })();
 </script>
 </body></html>
